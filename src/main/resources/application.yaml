@@ -1,0 +1,15 @@
+
+spring:
+  application:
+    name: loan-origination-system
+
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/los?directConnection=true}
+
+server:
+  port: 8080
+
+los:
+  liquibase:
+    # Disabled by default; can be enabled through environment variables
+    enabled: ${LOS_LIQUIBASE_ENABLED:false}

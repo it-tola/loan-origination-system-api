@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: los-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status() } catch (e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"mongo:27017\"}]}) }; quit(db.hello().isWritablePrimary ? 0 : 1)'"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  app:
+    build: .
+    container_name: los-app
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/los?replicaSet=rs0
+      LOS_LIQUIBASE_ENABLED: "true"
+
+volumes:
+  mongo-data:
