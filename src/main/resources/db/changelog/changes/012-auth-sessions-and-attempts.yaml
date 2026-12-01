@@ -1,0 +1,88 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-create-auth-sessions
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: auth_sessions
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["userId", "refreshTokenHash", "expiresAt"],
+                  properties: {
+                    userId:           { bsonType: "binData" },
+                    refreshTokenHash: { bsonType: "string" },
+                    expiresAt:        { bsonType: "date" },
+                    revokedAt:        { bsonType: "date" },
+                    lastUsedAt:       { bsonType: "date" },
+                    ipAddress:        { bsonType: "string" },
+                    deviceName:       { bsonType: "string" },
+                    userAgent:        { bsonType: "string" },
+                    location:         { bsonType: "string" },
+                    createdAt:        { bsonType: "date" },
+                    updatedAt:        { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: auth_sessions
+
+  - changeSet:
+      id: 012-create-login-attempts
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: login_attempts
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["username", "ipAddress", "successful", "attemptedAt"],
+                  properties: {
+                    username:   { bsonType: "string" },
+                    userId:     { bsonType: "binData" },
+                    ipAddress:  { bsonType: "string" },
+                    deviceName: { bsonType: "string" },
+                    userAgent:  { bsonType: "string" },
+                    location:   { bsonType: "string" },
+                    successful: { bsonType: "bool" },
+                    attemptedAt:{ bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: login_attempts
+
+  - changeSet:
+      id: 012-indexes-auth-sessions-and-attempts
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: auth_sessions
+            keys: '{ userId: 1 }'
+            options: '{ name: "ix_auth_sessions_user" }'
+        - createIndex:
+            collectionName: auth_sessions
+            keys: '{ refreshTokenHash: 1 }'
+            options: '{ name: "ux_auth_sessions_token_hash", unique: true }'
+        - createIndex:
+            collectionName: auth_sessions
+            keys: '{ expiresAt: 1 }'
+            options: '{ name: "ttl_auth_sessions_expiry", expireAfterSeconds: 0 }'
+        - createIndex:
+            collectionName: login_attempts
+            keys: '{ username: 1, attemptedAt: -1 }'
+            options: '{ name: "ix_login_attempts_username_time" }'
+        - createIndex:
+            collectionName: login_attempts
+            keys: '{ ipAddress: 1, attemptedAt: -1 }'
+            options: '{ name: "ix_login_attempts_ip_time" }'
+        - createIndex:
+            collectionName: login_attempts
+            keys: '{ attemptedAt: 1 }'
+            options: '{ name: "ttl_login_attempts_retention", expireAfterSeconds: 7776000 }'

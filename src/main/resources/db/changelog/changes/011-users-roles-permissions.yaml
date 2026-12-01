@@ -1,0 +1,114 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-create-users
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: users
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["username", "email", "passwordHash", "status", "roleIds"],
+                  properties: {
+                    username:    { bsonType: "string", minLength: 1 },
+                    email:       { bsonType: "string", minLength: 3 },
+                    passwordHash:{ bsonType: "string", minLength: 1 },
+                    fullName:    { bsonType: "string" },
+                    phoneNumber: { bsonType: "string" },
+                    status:      { enum: ["ACTIVE", "DISABLED", "LOCKED"] },
+                    roleIds:     { bsonType: "array", items: { bsonType: "binData" } },
+                    failedLoginAttempts: { bsonType: "int" },
+                    lockedUntil: { bsonType: "date" },
+                    otpHash:     { bsonType: "string" },
+                    otpExpiresAt:{ bsonType: "date" },
+                    otpSentAt:   { bsonType: "date" },
+                    otpFailedAttempts: { bsonType: "int" },
+                    createdAt:   { bsonType: "date" },
+                    updatedAt:   { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: users
+
+  - changeSet:
+      id: 011-create-roles
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: roles
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["name", "permissionIds", "active", "systemRole"],
+                  properties: {
+                    name:          { bsonType: "string", minLength: 1 },
+                    description:  { bsonType: "string" },
+                    permissionIds:{ bsonType: "array", items: { bsonType: "binData" } },
+                    active:        { bsonType: "bool" },
+                    systemRole:    { bsonType: "bool" },
+                    createdAt:     { bsonType: "date" },
+                    updatedAt:     { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: roles
+
+  - changeSet:
+      id: 011-create-permissions
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: permissions
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["code", "resource", "action", "active"],
+                  properties: {
+                    code:        { bsonType: "string", minLength: 1 },
+                    resource:    { bsonType: "string", minLength: 1 },
+                    action:      { bsonType: "string", minLength: 1 },
+                    description: { bsonType: "string" },
+                    active:      { bsonType: "bool" },
+                    createdAt:   { bsonType: "date" },
+                    updatedAt:   { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: permissions
+
+  - changeSet:
+      id: 011-indexes-users-roles-permissions
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: users
+            keys: '{ username: 1 }'
+            options: '{ name: "ux_users_username", unique: true }'
+        - createIndex:
+            collectionName: users
+            keys: '{ email: 1 }'
+            options: '{ name: "ux_users_email", unique: true }'
+        - createIndex:
+            collectionName: users
+            keys: '{ roleIds: 1 }'
+            options: '{ name: "ix_users_role_ids" }'
+        - createIndex:
+            collectionName: roles
+            keys: '{ name: 1 }'
+            options: '{ name: "ux_roles_name", unique: true }'
+        - createIndex:
+            collectionName: permissions
+            keys: '{ code: 1 }'
+            options: '{ name: "ux_permissions_code", unique: true }'

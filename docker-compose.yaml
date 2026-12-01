@@ -53,6 +53,14 @@ services:
     environment:
       SPRING_DATA_MONGODB_URI: "mongodb://mongo:27017/los?replicaSet=rs0"
       LOS_MIGRATION_ENABLED: "true"
+      LOS_AUTH_BOOTSTRAP_PASSWORD: "${LOS_AUTH_BOOTSTRAP_PASSWORD:?Set a unique bootstrap admin password in your environment}"
+      LOS_AUTH_JWT_SECRET: "${LOS_AUTH_JWT_SECRET:?Set a Base64-encoded 32-byte JWT secret in your environment}"
+      SPRING_MAIL_HOST: "${SPRING_MAIL_HOST:?Set an SMTP host for login recovery codes}"
+      SPRING_MAIL_PORT: "${SPRING_MAIL_PORT:-587}"
+      SPRING_MAIL_USERNAME: "${SPRING_MAIL_USERNAME:?Set SMTP username}"
+      SPRING_MAIL_PASSWORD: "${SPRING_MAIL_PASSWORD:?Set SMTP password}"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
 
 volumes:
   mongo-data:

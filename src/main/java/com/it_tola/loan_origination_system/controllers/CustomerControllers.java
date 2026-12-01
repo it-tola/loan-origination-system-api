@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -26,6 +27,7 @@ public class CustomerControllers {
     private final CustomerMapper customerMapper;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('CUSTOMER:WRITE')")
     public ResponseEntity<SimpleResponse<CustomerDto>> create(@RequestBody @Valid CustomerDto customerDto) {
         Customer customer = customerMapper.toEntity(customerDto);
         customer = customerService.create(customer);
@@ -39,6 +41,7 @@ public class CustomerControllers {
     }
 
     @GetMapping("/{cif}")
+    @PreAuthorize("hasAuthority('CUSTOMER:READ')")
     public ResponseEntity<SimpleResponse<CustomerDto>> findByCif(@PathVariable String cif){
         Customer customer = customerService.findByCif(cif);
         CustomerDto entity = customerMapper.toCustomerResponse(customer);
@@ -46,11 +49,13 @@ public class CustomerControllers {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('CUSTOMER:READ')")
     public ResponseEntity<MultipleResponse<CustomerDto>> getCustomers(@PageableDefault(size = 20,sort = "createdAt",direction = Sort.Direction.DESC) Pageable pageable){
         return ResponseEntity.ok(customerService.getCustomers(pageable));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('CUSTOMER:WRITE')")
     public ResponseEntity<SimpleResponse<CustomerDto>> updateInfo(@PathVariable UUID id, @RequestBody @Valid CustomerDto customerDto){
         CustomerDto updatedCustomer = customerService.updateCustomer(id, customerDto);
         return ResponseEntity.ok(SimpleResponse

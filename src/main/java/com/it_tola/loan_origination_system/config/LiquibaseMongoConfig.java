@@ -10,6 +10,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 
 @Slf4j
 @Configuration
@@ -19,6 +21,7 @@ public class LiquibaseMongoConfig {
     private String mongoUri;
 
     @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
     @ConditionalOnProperty(prefix = "los.migration", name = "enabled", havingValue = "true")
     public ApplicationRunner liquibaseMongoRunner() {
         return args -> {

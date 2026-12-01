@@ -22,3 +22,16 @@ los:
     enabled: ${LOS_MIGRATION_ENABLED:true}
   mongodb:
     create-collection: ${LOS_MONGODB_CREATE_COLLECTION:false}
+  auth:
+    jwt-secret: ${LOS_AUTH_JWT_SECRET:}
+    access-token-minutes: ${LOS_AUTH_ACCESS_TOKEN_MINUTES:15}
+    refresh-token-days: ${LOS_AUTH_REFRESH_TOKEN_DAYS:30}
+    max-failed-attempts: ${LOS_AUTH_MAX_FAILED_ATTEMPTS:5}
+    max-ip-login-attempts: ${LOS_AUTH_MAX_IP_LOGIN_ATTEMPTS:30}
+    lock-minutes: ${LOS_AUTH_LOCK_MINUTES:15}
+    otp-minutes: ${LOS_AUTH_OTP_MINUTES:10}
+    bootstrap:
+      enabled: ${LOS_AUTH_BOOTSTRAP_ENABLED:true}
+      username: ${LOS_AUTH_BOOTSTRAP_USERNAME:admin}
+      email: ${LOS_AUTH_BOOTSTRAP_EMAIL:admin@localhost}
+      password: ${LOS_AUTH_BOOTSTRAP_PASSWORD:}
