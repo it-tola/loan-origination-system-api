@@ -1,0 +1,69 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-loan-applications
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: loan_applications
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["applicationNo","customerId","productId","requestedAmount","tenorMonths","status"],
+                  properties: {
+                    applicationNo:   { bsonType: "string" },
+                    customerId:      { bsonType: "objectId" },
+                    productId:       { bsonType: "objectId" },
+                    productSnapshot: { bsonType: "object", properties: {
+                        code:          { bsonType: "string" },
+                        name:          { bsonType: "string" },
+                        annualRate:    { bsonType: "decimal" },
+                        processingFee: { bsonType: "decimal" } } },
+                    requestedAmount: { bsonType: "decimal", minimum: 0 },
+                    tenorMonths:     { bsonType: ["int","long"], minimum: 1 },
+                    status: { enum: ["DRAFT","SUBMITTED","KYC_REVIEW","CREDIT_CHECK","UNDERWRITING",
+                                     "APPROVED","OFFER_ISSUED","ACCEPTED","DISBURSED","REJECTED","WITHDRAWN"] },
+                    employment: { bsonType: "object", properties: {
+                        employerName:  { bsonType: "string" },
+                        jobTitle:      { bsonType: "string" },
+                        monthlyIncome: { bsonType: "decimal" },
+                        otherIncome:   { bsonType: "decimal" },
+                        yearsEmployed: { bsonType: ["int","long"] } } },
+                    collaterals: { bsonType: "array", maxItems: 20, items: {
+                        bsonType: "object", required: ["type","estimatedValue"], properties: {
+                          type:           { enum: ["PROPERTY","VEHICLE","DEPOSIT","OTHER"] },
+                          description:    { bsonType: "string" },
+                          estimatedValue: { bsonType: "decimal" },
+                          ltvRatio:       { bsonType: "decimal" },
+                          lienRegistered: { bsonType: "bool" } } } },
+                    statusHistory: { bsonType: "array", maxItems: 200, items: {
+                        bsonType: "object", required: ["to","at"], properties: {
+                          from:      { bsonType: ["string","null"] },
+                          to:        { bsonType: "string" },
+                          changedBy: { bsonType: "string" },
+                          reason:    { bsonType: "string" },
+                          at:        { bsonType: "date" } } } }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: loan_applications
+
+  - changeSet:
+      id: 002-indexes-loan-applications
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: loan_applications
+            keys: '{ applicationNo: 1 }'
+            options: '{ name: "ux_app_no", unique: true }'
+        - createIndex:
+            collectionName: loan_applications
+            keys: '{ customerId: 1, createdAt: -1 }'
+            options: '{ name: "ix_app_customer_created" }'
+        - createIndex:
+            collectionName: loan_applications
+            keys: '{ status: 1, createdAt: -1 }'
+            options: '{ name: "ix_app_status_created" }'

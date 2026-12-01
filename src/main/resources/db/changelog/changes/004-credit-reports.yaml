@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-credit-reports
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: credit_reports
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["applicationId","bureau","score","pulledAt"],
+                  properties: {
+                    applicationId: { bsonType: "objectId" },
+                    bureau:        { bsonType: "string" },
+                    score:         { bsonType: ["int","long"], minimum: 0 },
+                    riskGrade:     { bsonType: "string" },
+                    rawPayload:    { bsonType: "object" },
+                    pulledAt:      { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: credit_reports
+  - changeSet:
+      id: 004-indexes-credit-reports
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: credit_reports
+            keys: '{ applicationId: 1, pulledAt: -1 }'
+            options: '{ name: "ix_credit_app_pulled" }'

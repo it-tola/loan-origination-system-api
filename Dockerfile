@@ -1,27 +1,23 @@
-FROM ubuntu:latest
-LABEL authors="tola"
 
-ENTRYPOINT ["top", "-b"]
+# Stage 1: Build application
+FROM eclipse-temurin:25-jdk AS build
 
-# ---- build stage ----
-FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 
-# Cache dependencies in their own layer
-COPY pom.xml .
-RUN mvn -B dependency:go-offline
+# Copy project source and Gradle files
+COPY . .
 
-COPY src ./src
-RUN mvn -B package -DskipTests
+# Build Spring Boot executable JAR
+RUN chmod +x gradlew && \
+    ./gradlew clean bootJar --no-daemon
 
-# ---- runtime stage ----
-FROM eclipse-temurin:21-jre
+# Stage 2: Run application
+FROM eclipse-temurin:25-jre
+
 WORKDIR /app
 
-RUN useradd --system --create-home spring
-USER spring
-
-COPY --from=build /workspace/target/*.jar app.jar
+COPY --from=build /workspace/build/libs/*.jar /app/app.jar
 
 EXPOSE 8080
+
 ENTRYPOINT ["java", "-jar", "app.jar"]

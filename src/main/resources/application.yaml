@@ -1,15 +1,24 @@
-
 spring:
   application:
     name: loan-origination-system
 
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/los?directConnection=true}
+    uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/los?directConnection=true}
+    representation:
+      uuid: standard
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+        default-page-size: 20
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api/v1
 
 los:
-  liquibase:
-    # Disabled by default; can be enabled through environment variables
-    enabled: ${LOS_LIQUIBASE_ENABLED:false}
+  migration:
+    enabled: ${LOS_MIGRATION_ENABLED:true}
+  mongodb:
+    create-collection: ${LOS_MONGODB_CREATE_COLLECTION:false}

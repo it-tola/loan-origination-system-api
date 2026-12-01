@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "los.migration.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable or disable LOS database migrations.",
+      "defaultValue": false
+    },
+    {
+      "name": "los.mongodb.create-collection",
+      "type": "java.lang.Boolean",
+      "description": "Enable or disable automatic MongoDB collection creation.",
+      "defaultValue": false
+    }
+  ]
+}

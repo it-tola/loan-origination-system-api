@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-loan-offers
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: loan_offers
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["applicationId","amount","interestRate","tenorMonths","emi","expiresAt","status"],
+                  properties: {
+                    applicationId: { bsonType: "objectId" },
+                    amount:        { bsonType: "decimal", minimum: 0 },
+                    interestRate:  { bsonType: "decimal", minimum: 0 },
+                    tenorMonths:   { bsonType: ["int","long"], minimum: 1 },
+                    emi:           { bsonType: "decimal", minimum: 0 },
+                    expiresAt:     { bsonType: "date" },
+                    status:        { enum: ["ISSUED","ACCEPTED","EXPIRED","WITHDRAWN"] }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: loan_offers
+  - changeSet:
+      id: 006-indexes-loan-offers
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: loan_offers
+            keys: '{ applicationId: 1, status: 1 }'
+            options: '{ name: "ix_offer_app_status" }'
+        - createIndex:
+            collectionName: loan_offers
+            keys: '{ expiresAt: 1 }'
+            options: '{ name: "ix_offer_issued_expiry", partialFilterExpression: { status: "ISSUED" } }'

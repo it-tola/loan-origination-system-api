@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-underwriting-decisions
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: underwriting_decisions
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["applicationId","decision","decidedAt"],
+                  properties: {
+                    applicationId:  { bsonType: "objectId" },
+                    decision:       { enum: ["APPROVE","REJECT","REFER"] },
+                    approvedAmount: { bsonType: "decimal" },
+                    approvedRate:   { bsonType: "decimal" },
+                    reasonCodes:    { bsonType: "array", items: { bsonType: "string" } },
+                    decidedBy:      { bsonType: "string" },
+                    decidedAt:      { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: underwriting_decisions
+  - changeSet:
+      id: 005-indexes-underwriting-decisions
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: underwriting_decisions
+            keys: '{ applicationId: 1, decidedAt: -1 }'
+            options: '{ name: "ix_uw_app_decided" }'

@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-create-disbursements
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: disbursements
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["applicationId","txnRef","amount","status"],
+                  properties: {
+                    applicationId: { bsonType: "objectId" },
+                    txnRef:        { bsonType: "string" },
+                    amount:        { bsonType: "decimal", minimum: 0 },
+                    channel:       { bsonType: "string" },
+                    status:        { enum: ["PENDING","POSTED","FAILED","REVERSED"] },
+                    disbursedAt:   { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: disbursements
+  - changeSet:
+      id: 007-indexes-disbursements
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: disbursements
+            keys: '{ txnRef: 1 }'
+            options: '{ name: "ux_disb_txn_ref", unique: true }'
+        - createIndex:
+            collectionName: disbursements
+            keys: '{ applicationId: 1 }'
+            options: '{ name: "ix_disb_app" }'

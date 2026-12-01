@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-loan-products
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: loan_products
+            options: >
+              {
+                validator: {
+                  $jsonSchema: {
+                    bsonType: "object",
+                    required: ["code", "name", "annualRate", "active"],
+                    properties: {
+                      code:       { bsonType: "string" },
+                      name:       { bsonType: "string" },
+                      annualRate: { bsonType: "decimal" },
+                      active:     { bsonType: "bool" }
+                    }
+                  }
+                },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+        - createIndex:
+            collectionName: loan_products
+            keys: '{ code: 1 }'
+            options: '{ name: "ux_loan_products_code", unique: true }'
+      rollback:
+        - dropCollection:
+            collectionName: loan_products
+
+  - changeSet:
+      id: 001-seed-loan-products
+      author: nam-tola
+      changes:
+        - insertOne:
+            collectionName: loan_products
+            document: >
+              {
+                code: "PERSONAL", name: "Personal Loan",
+                minAmount:  { $numberDecimal: "1000.00" },
+                maxAmount:  { $numberDecimal: "50000.00" },
+                annualRate: { $numberDecimal: "12.50" },
+                maxTenorMonths: 60, active: true, version: 0
+              }
+        - insertOne:
+            collectionName: loan_products
+            document: >
+              {
+                code: "MORTGAGE", name: "Home Mortgage",
+                minAmount:  { $numberDecimal: "20000.00" },
+                maxAmount:  { $numberDecimal: "500000.00" },
+                annualRate: { $numberDecimal: "6.90" },
+                maxTenorMonths: 360, active: true, version: 0
+              }

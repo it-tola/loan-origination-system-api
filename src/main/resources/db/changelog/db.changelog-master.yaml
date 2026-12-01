@@ -1,0 +1,12 @@
+# db/changelog/db.changelog-master.yaml
+databaseChangeLog:
+  - include: { file: db/changelog/changes/001-loan-products.yaml }
+  - include: { file: db/changelog/changes/002-loan-applications.yaml }
+  - include: { file: db/changelog/changes/003-customers.yaml }
+  - include: { file: db/changelog/changes/004-credit-reports.yaml }
+  - include: { file: db/changelog/changes/005-underwriting-decisions.yaml }
+  - include: { file: db/changelog/changes/006-loan-offers.yaml }
+  - include: { file: db/changelog/changes/007-disbursements.yaml }
+  - include: { file: db/changelog/changes/008-documents.yaml }
+  - include: { file: db/changelog/changes/009-audit-logs.yaml }
+  - include: { file: db/changelog/changes/010-outbox.yaml }

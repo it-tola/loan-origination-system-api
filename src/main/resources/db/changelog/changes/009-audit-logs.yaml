@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-create-audit-logs
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: audit_logs
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["entityType","entityId","action","actor","at"],
+                  properties: {
+                    entityType: { bsonType: "string" },
+                    entityId:   { bsonType: "string" },
+                    action:     { bsonType: "string" },
+                    actor:      { bsonType: "string" },
+                    before:     { bsonType: "object" },
+                    after:      { bsonType: "object" },
+                    at:         { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: audit_logs
+  - changeSet:
+      id: 009-indexes-audit-logs
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: audit_logs
+            keys: '{ entityId: 1, at: -1 }'
+            options: '{ name: "ix_audit_entity_at" }'
+        - createIndex:
+            collectionName: audit_logs
+            keys: '{ actor: 1, at: -1 }'
+            options: '{ name: "ix_audit_actor_at" }'

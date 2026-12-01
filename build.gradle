@@ -17,33 +17,35 @@ repositories {
 	mavenCentral()
 }
 
+
 dependencies {
+	// Spring Boot
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
 	// MongoDB
-	implementation 'org.springframework.boot:spring-boot-starter-mongodb'
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 
-	// Web MVC
-	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-
-	// Liquibase
-	implementation 'org.springframework.boot:spring-boot-starter-liquibase'
+	// Liquibase MongoDB
 	implementation 'org.liquibase:liquibase-core'
 	implementation 'org.liquibase.ext:liquibase-mongodb:5.0.0'
 
-	// MapStruct
-	implementation 'org.mapstruct:mapstruct:1.6.3'
-	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+	// Validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
 
 	// Lombok
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 
-	// Spring Boot Configuration Metadata
+	// MapStruct core library & processor
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+	// Configuration metadata
 	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
 	// Testing
-	testImplementation 'org.springframework.boot:spring-boot-starter-mongodb-test'
-	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 tasks.named('test') {

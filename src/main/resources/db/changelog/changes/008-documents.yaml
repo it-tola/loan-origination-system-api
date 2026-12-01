@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-create-documents
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: documents
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["applicationId","docType","gridFsId","uploadedAt"],
+                  properties: {
+                    applicationId: { bsonType: "objectId" },
+                    docType: { enum: ["NATIONAL_ID","PASSPORT","PAYSLIP","BANK_STATEMENT",
+                                      "PROOF_OF_ADDRESS","COLLATERAL_DEED","OTHER"] },
+                    gridFsId:    { bsonType: "objectId" },
+                    fileName:    { bsonType: "string" },
+                    contentType: { bsonType: "string" },
+                    checksum:    { bsonType: "string" },
+                    verified:    { bsonType: "bool" },
+                    uploadedAt:  { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: documents
+  - changeSet:
+      id: 008-indexes-documents
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: documents
+            keys: '{ applicationId: 1, docType: 1 }'
+            options: '{ name: "ix_doc_app_type" }'

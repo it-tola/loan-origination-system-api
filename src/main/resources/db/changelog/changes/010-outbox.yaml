@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-create-outbox
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: outbox
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["aggregateId","eventType","status","createdAt"],
+                  properties: {
+                    aggregateId: { bsonType: "string" },
+                    eventType:   { bsonType: "string" },
+                    payload:     { bsonType: "object" },
+                    status:      { enum: ["PENDING","SENT","FAILED"] },
+                    attempts:    { bsonType: ["int","long"], minimum: 0 },
+                    createdAt:   { bsonType: "date" },
+                    sentAt:      { bsonType: "date" }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: outbox
+  - changeSet:
+      id: 010-indexes-outbox
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: outbox
+            keys: '{ status: 1, createdAt: 1 }'
+            options: '{ name: "ix_outbox_status_created" }'
+        - createIndex:
+            collectionName: outbox
+            keys: '{ sentAt: 1 }'
+            options: '{ name: "ttl_outbox_sent", expireAfterSeconds: 604800 }'

@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-customers
+      author: nam-tola
+      changes:
+        - createCollection:
+            collectionName: customers
+            options: >
+              {
+                validator: { $jsonSchema: {
+                  bsonType: "object",
+                  required: ["cif","fullName","kycStatus"],
+                  properties: {
+                    cif:            { bsonType: "string" },
+                    fullName:       { bsonType: "string" },
+                    nationalIdHash: { bsonType: "string" },
+                    dateOfBirth:    { bsonType: "date" },
+                    phone:          { bsonType: "string" },
+                    email:          { bsonType: "string" },
+                    address: { bsonType: "object", properties: {
+                        line1:      { bsonType: "string" },
+                        city:       { bsonType: "string" },
+                        province:   { bsonType: "string" },
+                        postalCode: { bsonType: "string" },
+                        country:    { bsonType: "string" } } },
+                    kycStatus: { enum: ["PENDING","VERIFIED","REJECTED"] }
+                  } } },
+                validationAction: "error",
+                validationLevel: "strict"
+              }
+      rollback:
+        - dropCollection:
+            collectionName: customers
+
+  - changeSet:
+      id: 003-indexes-customers
+      author: nam-tola
+      changes:
+        - createIndex:
+            collectionName: customers
+            keys: '{ cif: 1 }'
+            options: '{ name: "ux_customers_cif", unique: true }'
+        - createIndex:
+            collectionName: customers
+            keys: '{ nationalIdHash: 1 }'
+            options: '{ name: "ux_customers_nid_hash", unique: true, partialFilterExpression: { nationalIdHash: { $exists: true } } }'

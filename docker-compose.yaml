@@ -1,30 +1,58 @@
+
 services:
   mongo:
     image: mongo:7.0
     container_name: los-mongo
-    command: ["--replSet", "rs0", "--bind_ip_all"]
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     ports:
-      - "27017:27017"
+      - "27018:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status() } catch (e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"mongo:27017\"}]}) }; quit(db.hello().isWritablePrimary ? 0 : 1)'"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
       timeout: 10s
       retries: 20
-      start_period: 10s
+      start_period: 30s
+
+  mongo-init:
+    image: mongo:7.0
+    container_name: los-mongo-init
+    restart: "no"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint: ["mongosh"]
+    command:
+      - --host
+      - mongo:27017
+      - --quiet
+      - --eval
+      - |
+        try {
+          rs.status();
+          print("Replica set already initialized");
+        } catch (e) {
+          rs.initiate({
+            _id: "rs0",
+            members: [{ _id: 0, host: "mongo:27017" }]
+          });
+          print("Replica set initialized");
+        }
 
   app:
     build: .
     container_name: los-app
+    restart: unless-stopped
     depends_on:
-      mongo:
-        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/los?replicaSet=rs0
-      LOS_LIQUIBASE_ENABLED: "true"
+      SPRING_DATA_MONGODB_URI: "mongodb://mongo:27017/los?replicaSet=rs0"
+      LOS_MIGRATION_ENABLED: "true"
 
 volumes:
   mongo-data:
