@@ -1,15 +1,20 @@
 package com.it_tola.loan_origination_system.common.entity;
 
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
+import com.it_tola.loan_origination_system.common.enums.AmortizationType;
+import com.it_tola.loan_origination_system.common.enums.InterestMethod;
+import com.it_tola.loan_origination_system.common.enums.ProductStatus;
+import com.it_tola.loan_origination_system.common.enums.RepaymentFrequency;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -19,36 +24,68 @@ import java.util.UUID;
 @EqualsAndHashCode(callSuper = false)
 @ToString(callSuper = true)
 @Document("loan_products")
-public class LoanProduct extends BaseAuditEntity{
+public class LoanProduct extends BaseAuditEntity {
 
     @Id
-    @Field(name = "loanProductId")
     private UUID id;
 
-    @Field(name = "code")
     private String code;
-
-    @Field(name = "name")
     private String name;
+    private String description;
 
-    @Field(name = "minAmount",value = "minAmount", targetType = FieldType.DECIMAL128)
-    @DecimalMin(value = "0.0")
+    @Builder.Default
+    private ProductStatus status = ProductStatus.DRAFT;
+
+    @Builder.Default
+    private String currency = "USD";
+
+    // ---- Amount ----
+    @Field(targetType = FieldType.DECIMAL128)
     private BigDecimal minAmount;
 
-    @Field(name = "maxAmount",value = "maxAmount", targetType = FieldType.DECIMAL128)
-    @DecimalMax(value = "999999999.99")
+    @Field(targetType = FieldType.DECIMAL128)
     private BigDecimal maxAmount;
 
-    @Field(name = "anaualRate",targetType = FieldType.DECIMAL128)
-    private BigDecimal annualRate;
+    // ---- Interest ----
+    private InterestMethod interestMethod;
 
-    @Field("maxTenorMonths")
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal minAnnualRate;
+
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal maxAnnualRate;
+
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal defaultAnnualRate;
+
+    // ---- Tenor & repayment ----
+    private Integer minTenorMonths;
     private Integer maxTenorMonths;
+    private Integer gracePeriodMonths;
+    private List<RepaymentFrequency> allowedFrequencies;
+    private AmortizationType amortizationType;
 
-    private Boolean active;
+    // ---- Fees & penalties ----
+    private List<FeeConfig> fees;
 
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal latePenaltyRate;
+    private Integer penaltyGraceDays;
+
+    private Boolean earlyRepaymentAllowed;
+
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal earlyRepaymentFeeRate;
+
+    // ---- Eligibility ----
+    private Eligibility eligibility;
+    private Boolean collateralRequired;
+    private List<String> requiredDocuments;
+
+    // ---- Lifecycle ----
+    private LocalDate effectiveFrom;
+    private LocalDate effectiveTo;
+
+    @Version
     private Long version;
-
-
-
 }

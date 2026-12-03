@@ -2,20 +2,48 @@ databaseChangeLog:
   - changeSet:
       id: 001-create-loan-products
       author: nam-tola
+      validCheckSum: 9:fa1ad19a1a69c443ffe58eba21313c00
       changes:
         - createCollection:
             collectionName: loan_products
-            options: >
+            options: |
               {
                 validator: {
                   $jsonSchema: {
                     bsonType: "object",
-                    required: ["code", "name", "annualRate", "active"],
+                    required: [
+                      "code", "name", "status", "currency",
+                      "minAmount", "maxAmount",
+                      "interestMethod", "minAnnualRate", "maxAnnualRate", "defaultAnnualRate",
+                      "minTenorMonths", "maxTenorMonths"
+                    ],
                     properties: {
-                      code:       { bsonType: "string" },
-                      name:       { bsonType: "string" },
-                      annualRate: { bsonType: "decimal" },
-                      active:     { bsonType: "bool" }
+                      _id:               { bsonType: "binData" },
+                      code:              { bsonType: "string" },
+                      name:              { bsonType: "string" },
+                      description:       { bsonType: "string" },
+                      status:            { enum: ["DRAFT", "ACTIVE", "INACTIVE", "RETIRED"] },
+                      currency:          { enum: ["USD", "KHR"] },
+                      minAmount:         { bsonType: "decimal" },
+                      maxAmount:         { bsonType: "decimal" },
+                      interestMethod:    { enum: ["FLAT", "DECLINING_BALANCE"] },
+                      minAnnualRate:     { bsonType: "decimal" },
+                      maxAnnualRate:     { bsonType: "decimal" },
+                      defaultAnnualRate: { bsonType: "decimal" },
+                      minTenorMonths:    { bsonType: "int" },
+                      maxTenorMonths:    { bsonType: "int" },
+                      gracePeriodMonths: { bsonType: "int" },
+                      allowedFrequencies:{ bsonType: "array" },
+                      amortizationType:  { enum: ["EQUAL_INSTALLMENT", "EQUAL_PRINCIPAL", "BALLOON"] },
+                      fees:              { bsonType: "array" },
+                      latePenaltyRate:   { bsonType: "decimal" },
+                      penaltyGraceDays:  { bsonType: "int" },
+                      earlyRepaymentAllowed:   { bsonType: "bool" },
+                      earlyRepaymentFeeRate:   { bsonType: "decimal" },
+                      eligibility:       { bsonType: "object" },
+                      collateralRequired:{ bsonType: "bool" },
+                      requiredDocuments: { bsonType: "array" },
+                      version:           { bsonType: ["int", "long"] }
                     }
                   }
                 },
@@ -33,24 +61,169 @@ databaseChangeLog:
   - changeSet:
       id: 001-seed-loan-products
       author: nam-tola
+      validCheckSum: 9:44531d1182ee5142ff58ea0267c8bd21
       changes:
         - insertOne:
             collectionName: loan_products
-            document: >
+            document: |
               {
-                code: "PERSONAL", name: "Personal Loan",
-                minAmount:  { $numberDecimal: "1000.00" },
-                maxAmount:  { $numberDecimal: "50000.00" },
-                annualRate: { $numberDecimal: "12.50" },
-                maxTenorMonths: 60, active: true, version: 0
+                _id: { $uuid: "a2a8edbf-3d75-4188-80e4-66eab2506b25" },
+                code: "PERSONAL",
+                name: "Personal Loan",
+                description: "Unsecured personal loan for salaried customers",
+                status: "ACTIVE",
+                currency: "USD",
+                minAmount: { $numberDecimal: "1000.00" },
+                maxAmount: { $numberDecimal: "50000.00" },
+                interestMethod: "DECLINING_BALANCE",
+                minAnnualRate:     { $numberDecimal: "10.00" },
+                maxAnnualRate:     { $numberDecimal: "18.00" },
+                defaultAnnualRate: { $numberDecimal: "12.50" },
+                minTenorMonths: 6,
+                maxTenorMonths: 60,
+                gracePeriodMonths: 0,
+                allowedFrequencies: ["MONTHLY"],
+                amortizationType: "EQUAL_INSTALLMENT",
+                fees: [
+                  { type: "PROCESSING", calcType: "PERCENT",
+                    value: { $numberDecimal: "1.00" }, deductedUpfront: true }
+                ],
+                latePenaltyRate: { $numberDecimal: "0.50" },
+                penaltyGraceDays: 3,
+                earlyRepaymentAllowed: true,
+                earlyRepaymentFeeRate: { $numberDecimal: "1.00" },
+                eligibility: {
+                  minAge: 18, maxAge: 60,
+                  minMonthlyIncome: { $numberDecimal: "300.00" },
+                  minEmploymentMonths: 6,
+                  allowedCustomerTypes: ["INDIVIDUAL"]
+                },
+                collateralRequired: false,
+                requiredDocuments: ["ID_CARD", "PAYSLIP"],
+                version: { $numberLong: "0" }
               }
         - insertOne:
             collectionName: loan_products
-            document: >
+            document: |
               {
-                code: "MORTGAGE", name: "Home Mortgage",
-                minAmount:  { $numberDecimal: "20000.00" },
-                maxAmount:  { $numberDecimal: "500000.00" },
-                annualRate: { $numberDecimal: "6.90" },
-                maxTenorMonths: 360, active: true, version: 0
+                _id: { $uuid: "7805590f-f583-48b9-8332-deaf81e27c5b" },
+                code: "MORTGAGE",
+                name: "Home Mortgage",
+                description: "Secured home loan with long tenor",
+                status: "ACTIVE",
+                currency: "USD",
+                minAmount: { $numberDecimal: "20000.00" },
+                maxAmount: { $numberDecimal: "500000.00" },
+                interestMethod: "DECLINING_BALANCE",
+                minAnnualRate:     { $numberDecimal: "5.50" },
+                maxAnnualRate:     { $numberDecimal: "8.00" },
+                defaultAnnualRate: { $numberDecimal: "6.90" },
+                minTenorMonths: 60,
+                maxTenorMonths: 360,
+                gracePeriodMonths: 3,
+                allowedFrequencies: ["MONTHLY"],
+                amortizationType: "EQUAL_INSTALLMENT",
+                fees: [
+                  { type: "PROCESSING", calcType: "PERCENT",
+                    value: { $numberDecimal: "0.50" }, deductedUpfront: true },
+                  { type: "LEGAL", calcType: "FIXED",
+                    value: { $numberDecimal: "150.00" }, deductedUpfront: true }
+                ],
+                latePenaltyRate: { $numberDecimal: "0.30" },
+                penaltyGraceDays: 5,
+                earlyRepaymentAllowed: true,
+                earlyRepaymentFeeRate: { $numberDecimal: "2.00" },
+                eligibility: {
+                  minAge: 21, maxAge: 60,
+                  minMonthlyIncome: { $numberDecimal: "800.00" },
+                  minEmploymentMonths: 12,
+                  allowedCustomerTypes: ["INDIVIDUAL"]
+                },
+                collateralRequired: true,
+                requiredDocuments: ["ID_CARD", "PAYSLIP", "LAND_TITLE"],
+                version: { $numberLong: "0" }
+              }
+
+  - changeSet:
+      id: 001-upgrade-seed-loan-products
+      author: nam-tola
+      changes:
+        - runCommand:
+            command: |
+              {
+                update: "loan_products",
+                updates: [
+                  {
+                    q: { code: "PERSONAL", description: { $exists: false } },
+                    u: {
+                      $set: {
+                        description: "Unsecured personal loan for salaried customers",
+                        status: "ACTIVE",
+                        currency: "USD",
+                        interestMethod: "DECLINING_BALANCE",
+                        minAnnualRate:     { $numberDecimal: "10.00" },
+                        maxAnnualRate:     { $numberDecimal: "18.00" },
+                        defaultAnnualRate: { $numberDecimal: "12.50" },
+                        minTenorMonths: 6,
+                        gracePeriodMonths: 0,
+                        allowedFrequencies: ["MONTHLY"],
+                        amortizationType: "EQUAL_INSTALLMENT",
+                        fees: [
+                          { type: "PROCESSING", calcType: "PERCENT",
+                            value: { $numberDecimal: "1.00" }, deductedUpfront: true }
+                        ],
+                        latePenaltyRate: { $numberDecimal: "0.50" },
+                        penaltyGraceDays: 3,
+                        earlyRepaymentAllowed: true,
+                        earlyRepaymentFeeRate: { $numberDecimal: "1.00" },
+                        eligibility: {
+                          minAge: 18, maxAge: 60,
+                          minMonthlyIncome: { $numberDecimal: "300.00" },
+                          minEmploymentMonths: 6,
+                          allowedCustomerTypes: ["INDIVIDUAL"]
+                        },
+                        collateralRequired: false,
+                        requiredDocuments: ["ID_CARD", "PAYSLIP"]
+                      },
+                      $unset: { annualRate: "", active: "" }
+                    }
+                  },
+                  {
+                    q: { code: "MORTGAGE", description: { $exists: false } },
+                    u: {
+                      $set: {
+                        description: "Secured home loan with long tenor",
+                        status: "ACTIVE",
+                        currency: "USD",
+                        interestMethod: "DECLINING_BALANCE",
+                        minAnnualRate:     { $numberDecimal: "5.50" },
+                        maxAnnualRate:     { $numberDecimal: "8.00" },
+                        defaultAnnualRate: { $numberDecimal: "6.90" },
+                        minTenorMonths: 60,
+                        gracePeriodMonths: 3,
+                        allowedFrequencies: ["MONTHLY"],
+                        amortizationType: "EQUAL_INSTALLMENT",
+                        fees: [
+                          { type: "PROCESSING", calcType: "PERCENT",
+                            value: { $numberDecimal: "0.50" }, deductedUpfront: true },
+                          { type: "LEGAL", calcType: "FIXED",
+                            value: { $numberDecimal: "150.00" }, deductedUpfront: true }
+                        ],
+                        latePenaltyRate: { $numberDecimal: "0.30" },
+                        penaltyGraceDays: 5,
+                        earlyRepaymentAllowed: true,
+                        earlyRepaymentFeeRate: { $numberDecimal: "2.00" },
+                        eligibility: {
+                          minAge: 21, maxAge: 60,
+                          minMonthlyIncome: { $numberDecimal: "800.00" },
+                          minEmploymentMonths: 12,
+                          allowedCustomerTypes: ["INDIVIDUAL"]
+                        },
+                        collateralRequired: true,
+                        requiredDocuments: ["ID_CARD", "PAYSLIP", "LAND_TITLE"]
+                      },
+                      $unset: { annualRate: "", active: "" }
+                    }
+                  }
+                ]
               }

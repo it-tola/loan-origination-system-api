@@ -1,6 +1,7 @@
 package com.it_tola.loan_origination_system.config;
 
 import com.it_tola.loan_origination_system.common.entity.Customer;
+import com.it_tola.loan_origination_system.common.entity.LoanProduct;
 import com.it_tola.loan_origination_system.common.entity.Permission;
 import com.it_tola.loan_origination_system.common.entity.Role;
 import com.it_tola.loan_origination_system.common.entity.User;
@@ -47,6 +48,16 @@ public class MongoConfig {
 
     @Bean
     public BeforeConvertCallback<Permission> permissionIdBeforeConvertCallback() {
+        return (entity, collection) -> {
+            if (entity.getId() == null) {
+                entity.setId(UUID.randomUUID());
+            }
+            return entity;
+        };
+    }
+
+    @Bean
+    public BeforeConvertCallback<LoanProduct> loanProductIdBeforeConvertCallback() {
         return (entity, collection) -> {
             if (entity.getId() == null) {
                 entity.setId(UUID.randomUUID());
